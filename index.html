@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAVROID - Dashboard</title>
+    <!-- Importando a biblioteca de ícones (Font Awesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Importando a fonte Roboto do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Variáveis de Cor e Estilo Base --- */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --text-color: #ecf0f1;
+            --background-color: #f0f2f5;
+            --card-bg-color: #ffffff;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --border-color: #dfe4ea;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        /* --- Reset e Estilos Globais --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: #333;
+            overflow-x: hidden; /* Previne scroll horizontal */
+        }
+        
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        /* --- Estrutura Principal do Dashboard --- */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Barra Lateral (Sidebar) --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100%;
+            transition: transform 0.3s ease-in-out;
+            z-index: 2000;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--secondary-color);
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            padding: 16px 25px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: background-color 0.3s, padding-left 0.3s;
+            font-weight: 500;
+        }
+
+        .sidebar-nav li a:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .sidebar-nav li.active a {
+            background-color: var(--accent-color);
+            border-left: 4px solid var(--text-color);
+            padding-left: 21px;
+        }
+        
+        .sidebar-nav li a i {
+            margin-right: 18px;
+            width: 22px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        /* --- Conteúdo Principal --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            margin-left: 260px;
+            transition: margin-left 0.3s;
+            width: calc(100% - 260px);
+        }
+
+        /* --- Cabeçalho (Header) --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: var(--card-bg-color);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            gap: 20px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            font-size: 1.5em;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--primary-color);
+        }
+        
+        .header-referral {
+            display: flex;
+            align-items: center;
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            flex-grow: 1;
+            max-width: 500px;
+        }
+        .header-referral input {
+            border: none;
+            background: none;
+            padding: 8px 12px;
+            flex-grow: 1;
+            font-size: 0.9em;
+            color: var(--secondary-color);
+        }
+        .header-referral input:focus { outline: none; }
+        .header-referral button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s;
+            white-space: nowrap;
+        }
+        .header-referral button:hover { background-color: #2980b9; }
+        .header-referral button i { margin-right: 5px; }
+
+        .user-info strong {
+            display: block;
+            color: var(--primary-color);
+        }
+
+        .user-status {
+            font-size: 0.8em;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        .user-status.active {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .language-selector, .notifications, .logout-btn {
+            font-size: 1.3em;
+            cursor: pointer;
+            color: var(--secondary-color);
+            position: relative;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+
+        .logout-btn { background: none; border: none; }
+
+        .notification-panel {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            transform: translateY(10px);
+            width: 360px;
+            max-width: 90vw;
+            background-color: var(--card-bg-color);
+            border-radius: 8px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+            z-index: 3000;
+        }
+        .notification-panel.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .notification-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .notification-header h4 {
+            margin: 0;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        .notification-body {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.3s;
+            cursor: pointer;
+        }
+        .notification-item:hover { background-color: #f8f9fa; }
+        .notification-item:last-child { border-bottom: none; }
+        .notification-item i {
+            font-size: 1.2em;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .notification-item .icon-promo { background-color: var(--warning-color); }
+        .notification-item .icon-support { background-color: var(--accent-color); }
+        .notification-item .icon-success { background-color: var(--success-color); }
+        .notification-content .notification-title {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+        .notification-content .notification-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .notification-content .notification-time {
+            font-size: 0.8em;
+            color: #999;
+        }
+        .notification-footer {
+            padding: 10px;
+            text-align: center;
+            background-color: #f8f9fa;
+            border-top: 1px solid var(--border-color);
+        }
+        .notification-footer a {
+            text-decoration: none;
+            color: var(--accent-color);
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        /* --- Área de Conteúdo --- */
+        #content-area {
+            padding: 30px;
+            flex-grow: 1;
+        }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        .card {
+            background-color: var(--card-bg-color);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .table-responsive-wrapper { overflow-x: auto; }
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+        .card-header i {
+            font-size: 1.5em;
+            color: var(--accent-color);
+            margin-right: 15px;
+        }
+        .card-header h3 {
+            color: var(--primary-color);
+            font-size: 1.3em;
+        }
+
+        .financial-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .summary-item {
+            text-align: center;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid;
+        }
+        .summary-item.balance { border-color: var(--accent-color); }
+        .summary-item.earnings { border-color: var(--success-color); }
+        .summary-item.release { border-color: var(--warning-color); }
+        .summary-item h4 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        .summary-item p {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .financial-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .financial-actions .btn {
+            flex: 1;
+            font-size: 1.1em;
+        }
+
+        /* Formulários */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background-color: var(--accent-color); color: white; }
+        .btn-primary:hover { background-color: #2980b9; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-success:hover { background-color: #27ae60; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-danger:hover { background-color: #c0392b; }
+
+        /* Abas (Tabs) */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        .tab-link {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1em;
+            font-weight: 500;
+            color: var(--secondary-color);
+            border-bottom: 3px solid transparent;
+            flex: 1;
+            text-align: center;
+        }
+        .tab-link.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .order-books-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: flex-start;
+        }
+        .trade-module .balance-info {
+            font-size: 0.9em;
+            color: #777;
+            margin-bottom: 15px;
+        }
+        .trade-module .balance-info span {
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        .trade-module .form-group label {
+            font-size: 0.9em;
+            color: #555;
+        }
+        .trade-module .form-group input { padding: 10px; }
+        .trade-module .btn { width: 100%; }
+
+        /* Tabelas */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 400px;
+        }
+        .data-table th, .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .data-table th { background-color: #f8f9fa; }
+        .data-table tbody tr:hover { background-color: #f1f3f5; }
+        .data-table .price-buy { color: var(--success-color); }
+        .data-table .price-sell { color: var(--danger-color); }
+        
+        /* Estilos da Seção Doação */
+        .donation-item {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--accent-color);
+        }
+        .donation-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+        .donation-details span { font-weight: 500; }
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 20px;
+            background-color: var(--success-color);
+            border-radius: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: 500;
+            transition: width 0.5s ease;
+        }
+        .time-left {
+            text-align: right;
+            font-size: 0.8em;
+            margin-top: 5px;
+            color: #777;
+        }
+
+        /* --- Estilos dos Modais --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 4000;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal {
+            background: var(--card-bg-color);
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.open .modal { transform: scale(1); }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 { color: var(--primary-color); }
+        .modal-header .close-btn {
+            background: none; border: none; font-size: 1.8em;
+            cursor: pointer; color: #aaa;
+        }
+        .amount-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .amount-control button {
+            width: 40px; height: 40px;
+            border: 1px solid var(--border-color);
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+        .amount-control input { text-align: center; font-weight: bold; }
+        .deposit-info { text-align: center; }
+        .qr-code {
+            width: 180px; height: 180px;
+            background: #eee; margin: 20px auto;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .deposit-address {
+            background: #f1f3f5; padding: 10px;
+            border-radius: 5px; margin-bottom: 15px;
+            word-wrap: break-word;
+        }
+
+        #chat-widget {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            width: 370px; max-width: 90%;
+            background: var(--card-bg-color);
+            border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            display: flex; flex-direction: column;
+            overflow: hidden;
+            transform: translateY(20px) scale(0.95);
+            opacity: 0; visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 2100;
+        }
+        #chat-widget.open {
+            transform: translateY(0) scale(1);
+            opacity: 1; visibility: visible;
+        }
+        .chat-header {
+            background: var(--primary-color);
+            color: white; padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .chat-header h4 { margin: 0; font-weight: 500; }
+        .chat-header button { background: none; border: none; color: white; font-size: 1.2em; cursor: pointer; }
+        .chat-body { flex-grow: 1; padding: 20px; overflow-y: auto; height: 350px; display: flex; flex-direction: column; gap: 15px; }
+        .chat-message { display: flex; align-items: flex-start; gap: 10px; max-width: 85%; }
+        .chat-message .avatar { width: 35px; height: 35px; border-radius: 50%; background: var(--accent-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+        .chat-message .message-content { background: #f1f3f5; padding: 10px 15px; border-radius: 15px; font-size: 0.95em; }
+        .chat-message.user { align-self: flex-end; flex-direction: row-reverse; }
+        .chat-message.user .avatar { background: var(--success-color); }
+        .chat-message.user .message-content { background: var(--accent-color); color: white; }
+        .typing-indicator { font-style: italic; color: #999; font-size: 0.9em; }
+        .chat-footer { display: flex; padding: 15px; border-top: 1px solid var(--border-color); }
+        .chat-footer input { flex-grow: 1; border: 1px solid var(--border-color); border-radius: 20px; padding: 10px 15px; font-size: 1em; margin-right: 10px; }
+        .chat-footer input:focus { outline: none; border-color: var(--accent-color); }
+        .chat-footer button { background: var(--accent-color); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2em; cursor: pointer; transition: background-color 0.3s; }
+        .chat-footer button:hover { background-color: #2980b9; }
+
+        .overlay {
+            display: none; position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1999;
+        }
+        .overlay.active { display: block; }
+
+        /* --- Media Queries --- */
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-260px); }
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .mobile-menu-btn { display: block; }
+            .header-user { display: none; }
+            .order-books-container { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            #content-area { padding: 15px; }
+            .card { padding: 15px; }
+            .form-grid, .financial-summary, .financial-actions {
+                grid-template-columns: 1fr;
+                flex-direction: column;
+            }
+            .header {
+                padding: 10px 15px;
+                flex-wrap: wrap; 
+                justify-content: space-between;
+            }
+            .mobile-menu-btn { order: 1; }
+            .header-actions { order: 2; gap: 20px; }
+            .header-referral {
+                order: 3; 
+                width: 100%;
+                flex-basis: 100%;
+                margin-top: 15px;
+                max-width: none;
+                flex-grow: 0;
+            }
+            .trade-module-container {
+                display: flex;
+                flex-direction: column;
+            }
+            .trade-module-container .trade-module { order: 2; }
+            .trade-module-container .order-books-container { order: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="dashboard-container">
+        <!-- Barra Lateral de Navegação -->
+        <aside class="sidebar">
+            <div class="sidebar-header">MAVROID</div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active" data-target="home"><a href="#"><i class="fas fa-home"></i> Início</a></li>
+                    <li data-target="doacao"><a href="#"><i class="fas fa-hand-holding-heart"></i> Doação</a></li>
+                    <li data-target="perfil"><a href="#"><i class="fas fa-user-edit"></i> Meu Perfil</a></li>
+                    <li data-target="seguranca"><a href="#"><i class="fas fa-shield-alt"></i> Segurança</a></li>
+                    <li data-target="relatorios"><a href="#"><i class="fas fa-chart-pie"></i> Relatórios</a></li>
+                    <li data-target="equipe"><a href="#"><i class="fas fa-users"></i> Minha Equipe</a></li>
+                    <li data-target="suporte"><a href="#"><i class="fas fa-headset"></i> Suporte</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <!-- Cabeçalho -->
+            <header class="header">
+                <button class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+                <div class="header-user">
+                    <div class="user-info">
+                        <strong>Olá, Usuário!</strong>
+                        <span class="user-status active">Ativo</span>
+                    </div>
+                </div>
+                <div class="header-referral">
+                    <input type="text" value="https://mavroid.com/register?ref=user12345" readonly id="referral-link-input">
+                    <button id="copy-link-btn"><i class="fas fa-copy"></i> Copiar</button>
+                </div>
+                <div class="header-actions">
+                    <div class="language-selector"><i class="fas fa-globe"></i></div>
+                    <div class="notifications" id="notifications-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-count">3</span>
+                        <div class="notification-panel" id="notification-panel">
+                            <div class="notification-header"><h4>Notificações</h4></div>
+                            <div class="notification-body">
+                                <div class="notification-item">
+                                    <i class="fas fa-bullhorn icon-promo"></i>
+                                    <div class="notification-content">
+                                        <p class="notification-title">Manutenção Programada</p>
+                                        <p class="notification-text">O sistema passará por uma breve manutenção hoje à noite.</p>
+                                        <span class="notification-time">há 1 hora</span>
+                                    </div>
+                                </div>
+                                <div class="notification-item">
+                                    <i class="fas fa-headset icon-support"></i>
+                                    <div class="notification-content">
+                                        <p class="notification-title">Suporte Respondeu</p>
+                                        <p class="notification-text">Sua dúvida sobre a senha financeira foi respondida.</p>
+                                        <span class="notification-time">há 3 horas</span>
+                                    </div>
+                                </div>
+                                <div class="notification-item">
+                                    <i class="fas fa-check-circle icon-success"></i>
+                                    <div class="notification-content">
+                                        <p class="notification-title">Saque Concluído</p>
+                                        <p class="notification-text">Seu saque de 250 USDT foi processado com sucesso.</p>
+                                        <span class="notification-time">ontem</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="notification-footer"><a href="#">Ver todas</a></div>
+                        </div>
+                    </div>
+                    <button class="logout-btn" title="Sair"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </header>
+
+            <!-- Área de Conteúdo Dinâmico -->
+            <section id="content-area">
+                <!-- SEÇÃO: Início -->
+                <div id="home" class="content-section active">
+                    <div class="card">
+                         <div class="card-header">
+                            <i class="fas fa-wallet"></i><h3>Visão Geral Financeira</h3>
+                        </div>
+                        <div class="financial-summary">
+                            <div class="summary-item balance"><h4>Saldo MAVROS</h4><p>1,500.00 MVR</p></div>
+                            <div class="summary-item earnings"><h4>Ganhos de Indicação</h4><p>350.00 USDT</p></div>
+                            <div class="summary-item release"><h4>Próxima Liberação</h4><p>Em 15 dias</p></div>
+                        </div>
+                        <div class="financial-actions">
+                            <button class="btn btn-success" id="deposit-btn"><i class="fas fa-plus-circle"></i> Depositar</button>
+                            <button class="btn btn-danger" id="withdraw-btn"><i class="fas fa-arrow-circle-down"></i> Sacar</button>
+                        </div>
+                    </div>
+                    
+                    <div class="trade-module-container">
+                        <div class="order-books-container">
+                            <div class="card">
+                                <div class="card-header"><i class="fas fa-arrow-down" style="color: var(--danger-color);"></i><h3>Ofertas de Venda</h3></div>
+                                <div class="table-responsive-wrapper">
+                                    <table class="data-table">
+                                        <thead><tr><th>Preço (USDT)</th><th>Quantidade (MVR)</th><th>Total (USDT)</th></tr></thead>
+                                        <tbody>
+                                            <tr><td class="price-sell">1.05</td><td>300.00</td><td>315.00</td></tr>
+                                            <tr><td class="price-sell">1.06</td><td>500.00</td><td>530.00</td></tr>
+                                            <tr><td class="price-sell">1.07</td><td>150.00</td><td>160.50</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header"><i class="fas fa-arrow-up" style="color: var(--success-color);"></i><h3>Ofertas de Compra</h3></div>
+                                <div class="table-responsive-wrapper">
+                                    <table class="data-table">
+                                        <thead><tr><th>Preço (USDT)</th><th>Quantidade (MVR)</th><th>Total (USDT)</th></tr></thead>
+                                        <tbody>
+                                            <tr><td class="price-buy">1.04</td><td>250.00</td><td>260.00</td></tr>
+                                            <tr><td class="price-buy">1.03</td><td>800.00</td><td>824.00</td></tr>
+                                            <tr><td class="price-buy">1.02</td><td>400.00</td><td>408.00</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card trade-module">
+                            <div class="tabs">
+                                <button class="tab-link active" data-tab="buy-order">Comprar MAVROS</button>
+                                <button class="tab-link" data-tab="sell-order">Vender MAVROS</button>
+                            </div>
+                            <div id="buy-order" class="tab-content active">
+                                <p class="balance-info">Saldo disponível: <span id="usdt-balance">1,000.00 USDT</span></p>
+                                <form>
+                                    <div class="form-group"><label for="buy-price">Preço por MAVROS</label><input type="number" id="buy-price" placeholder="0.00 USDT"></div>
+                                    <div class="form-group"><label for="buy-amount">Quantidade</label><input type="number" id="buy-amount" placeholder="0.00 MAVROS"></div>
+                                    <div class="form-group"><label for="buy-total">Total</label><input type="number" id="buy-total" placeholder="0.00 USDT" readonly></div>
+                                    <button class="btn btn-success" type="button">Comprar MAVROS</button>
+                                </form>
+                            </div>
+                            <div id="sell-order" class="tab-content">
+                                <p class="balance-info">Saldo disponível: <span id="mavros-balance">1,500.00 MAVROS</span></p>
+                                <form>
+                                    <div class="form-group"><label for="sell-price">Preço por MAVROS</label><input type="number" id="sell-price" placeholder="0.00 USDT"></div>
+                                    <div class="form-group"><label for="sell-amount">Quantidade</label><input type="number" id="sell-amount" placeholder="0.00 MAVROS"></div>
+                                    <div class="form-group"><label for="sell-total">Total</label><input type="number" id="sell-total" placeholder="0.00 USDT" readonly></div>
+                                    <button class="btn btn-danger" type="button">Vender MAVROS</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-bullhorn"></i><h3>Notificações</h3></div>
+                       <p>Seja bem-vindo ao sistema MAVROID!</p>
+                   </div>
+                </div>
+
+                <!-- SEÇÃO: Doação -->
+                <div id="doacao" class="content-section">
+                    <div class="financial-summary">
+                        <div class="summary-item"><h4>Saldo USDT</h4><p>1,000.00</p></div>
+                        <div class="summary-item"><h4>Saldo MAVROS</h4><p>1,500.00</p></div>
+                        <div class="summary-item"><h4>Total em Doação</h4><p>2,500.00 MVR</p></div>
+                    </div>
+                     <div class="card">
+                        <div class="card-header"><i class="fas fa-plus"></i><h3>Fazer Nova Doação</h3></div>
+                        <form>
+                             <div class="form-group">
+                                <label for="donation-amount">Quantidade de MAVROS a ser doado</label>
+                                <input type="number" id="donation-amount" placeholder="Ex: 500">
+                            </div>
+                            <button class="btn btn-primary" type="button">Doar Agora</button>
+                        </form>
+                    </div>
+                     <div class="card">
+                        <div class="card-header"><i class="fas fa-hourglass-half"></i><h3>Minhas Doações Ativas</h3></div>
+                        <div class="donation-item">
+                            <div class="donation-details">
+                                <span>Valor Doado: <strong>1,000.00 MVR</strong></span>
+                                <span>Retorno em 30 dias: <strong>1,250.00 MVR</strong></span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: 33%;">10 / 30 dias</div>
+                            </div>
+                            <p class="time-left">Tempo restante: 20 dias</p>
+                        </div>
+                        <div class="donation-item">
+                            <div class="donation-details">
+                                <span>Valor Doado: <strong>1,500.00 MVR</strong></span>
+                                <span>Retorno em 30 dias: <strong>1,875.00 MVR</strong></span>
+                            </div>
+                             <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: 66%;">20 / 30 dias</div>
+                            </div>
+                             <p class="time-left">Tempo restante: 10 dias</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="tabs">
+                            <button class="tab-link active" data-tab="donation-history">Histórico de Doações</button>
+                            <button class="tab-link" data-tab="trade-history">Histórico de Negociações</button>
+                        </div>
+                        <div id="donation-history" class="tab-content active">
+                            <div class="table-responsive-wrapper">
+                                <table class="data-table">
+                                    <thead><tr><th>Data</th><th>Valor Doado (MVR)</th><th>Retorno Esperado (MVR)</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>01/08/2024</td><td>1,000.00</td><td>1,250.00</td><td>Ativa</td></tr>
+                                        <tr><td>10/08/2024</td><td>1,500.00</td><td>1,875.00</td><td>Ativa</td></tr>
+                                        <tr><td>15/07/2024</td><td>500.00</td><td>625.00</td><td style="color:var(--success-color)">Concluída</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div id="trade-history" class="tab-content">
+                            <div class="table-responsive-wrapper">
+                                <table class="data-table">
+                                    <thead><tr><th>Data</th><th>Tipo</th><th>Preço (USDT)</th><th>Quantidade (MVR)</th><th>Total (USDT)</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>20/08/2024</td><td style="color:var(--success-color)">Compra</td><td>1.02</td><td>400.00</td><td>408.00</td></tr>
+                                        <tr><td>18/08/2024</td><td style="color:var(--danger-color)">Venda</td><td>1.07</td><td>150.00</td><td>160.50</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEÇÃO: Meu Perfil -->
+                <div id="perfil" class="content-section">
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-id-card"></i><h3>Dados Pessoais</h3></div>
+                        <form class="form-grid">
+                            <div class="form-group"><label for="nome">Nome Completo</label><input type="text" id="nome" value="Usuário de Teste"></div>
+                             <div class="form-group"><label for="email">E-mail</label><input type="email" id="email" value="usuario@email.com"></div>
+                             <div class="form-group"><label for="telefone">Telefone</label><input type="tel" id="telefone" value="+55 00 00000-0000"></div>
+                             <div class="form-group"><label for="patrocinador">Patrocinador</label><input type="text" id="patrocinador" value="Nome do Patrocinador" disabled></div>
+                        </form>
+                        <button class="btn btn-primary">Salvar Alterações</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-coins"></i><h3>Carteira USDT para Recebimento</h3></div>
+                        <p>Configure sua carteira para receber seus ganhos. Escolha a rede desejada.</p><br>
+                        <form>
+                            <div class="form-group"><label for="carteira">Endereço da Carteira USDT</label><input type="text" id="carteira" placeholder="Cole o endereço da sua carteira aqui"></div>
+                            <div class="form-group"><label>Rede da Carteira</label><select id="rede"><option value="bep20">BEP-20 (Binance Smart Chain)</option><option value="polygon">Polygon (POS)</option></select></div>
+                            <button class="btn btn-primary">Salvar Carteira</button>
+                        </form>
+                    </div>
+                </div>
+                <!-- SEÇÃO: Segurança -->
+                <div id="seguranca" class="content-section">
+                     <div class="card">
+                        <div class="card-header"><i class="fas fa-lock"></i><h3>Alterar Senha de Acesso</h3></div>
+                        <form>
+                            <div class="form-group"><label for="senha-atual">Senha Atual</label><input type="password" id="senha-atual"></div>
+                             <div class="form-group"><label for="nova-senha">Nova Senha</label><input type="password" id="nova-senha"></div>
+                             <div class="form-group"><label for="confirmar-senha">Confirmar Nova Senha</label><input type="password" id="confirmar-senha"></div>
+                            <button class="btn btn-primary">Alterar Senha</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-plus-circle"></i><h3>Cadastrar Senha Financeira</h3></div>
+                        <p>Crie uma senha de 6 dígitos para autorizar suas transações. Esta ação só precisa ser feita uma vez.</p><br>
+                        <form>
+                            <div class="form-group"><label for="cad-senha-financeira">Nova Senha Financeira (6 dígitos)</label><input type="password" id="cad-senha-financeira" maxlength="6" placeholder="••••••" pattern="\d{6}" title="A senha deve conter 6 números."></div>
+                            <div class="form-group"><label for="cad-confirmar-senha">Confirmar Nova Senha</label><input type="password" id="cad-confirmar-senha" maxlength="6" placeholder="••••••" pattern="\d{6}" title="A senha deve conter 6 números."></div>
+                            <button class="btn btn-primary">Cadastrar Senha</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-key"></i><h3>Redefinir Senha Financeira</h3></div>
+                         <p>Esqueceu ou deseja alterar sua senha financeira? Utilize o formulário abaixo.</p><br>
+                        <form>
+                            <div class="form-group"><label for="redef-nova-senha-financeira">Nova Senha Financeira (6 dígitos)</label><input type="password" id="redef-nova-senha-financeira" maxlength="6" placeholder="Digite a nova senha"></div>
+                            <div class="form-group"><label for="redef-senha-suporte">Senha de Suporte (para confirmar)</label><input type="password" id="redef-senha-suporte" placeholder="Digite sua senha de suporte"></div>
+                             <div style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 5px; border: 1px solid #ffeeba;"><strong>Atenção:</strong> Por segurança, ao redefinir sua senha financeira, sua conta será bloqueada para transações por 24 horas.</div><br>
+                            <button class="btn btn-primary">Redefinir Senha</button>
+                        </form>
+                    </div>
+                </div>
+                 <!-- SEÇÃO: Relatórios -->
+                 <div id="relatorios" class="content-section">
+                    <div class="card">
+                        <div class="tabs" id="relatorios-tabs">
+                            <button class="tab-link active" data-tab="financeiro">Financeiro</button>
+                            <button class="tab-link" data-tab="equipe-relatorio">Equipe</button>
+                        </div>
+                        <div id="financeiro" class="tab-content active">
+                            <h4>Histórico de Transações</h4>
+                            <div class="table-responsive-wrapper">
+                                <table class="data-table"><thead><tr><th>Data</th><th>Tipo</th><th>Valor</th><th>Status</th></tr></thead><tbody><tr><td>01/01/2024</td><td>Compra de MAVROS</td><td>500.00 USDT</td><td>Concluído</td></tr><tr><td>05/01/2024</td><td>Ganho de Indicação Direta</td><td>50.00 USDT</td><td>Recebido</td></tr><tr><td>10/01/2024</td><td>Ganho de Indicação (2ª Geração)</td><td>15.00 USDT</td><td>Recebido</td></tr></tbody></table>
+                            </div>
+                        </div>
+                        <div id="equipe-relatorio" class="tab-content">
+                             <h4>Ganhos por Nível</h4>
+                             <div class="table-responsive-wrapper">
+                                 <table class="data-table"><thead><tr><th>Nível</th><th>Quantidade de Pessoas</th><th>Ganhos Totais (USDT)</th></tr></thead><tbody><tr><td>1ª Geração (10%)</td><td>5</td><td>150.00</td></tr><tr><td>2ª Geração (3%)</td><td>12</td><td>75.50</td></tr><tr><td>3ª Geração (2%)</td><td>25</td><td>42.00</td></tr><tr><td>4ª Geração (2%)</td><td>40</td><td>30.00</td></tr><tr><td>5ª Geração (1%)</td><td>60</td><td>15.00</td></tr></tbody></table>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SEÇÃO: Minha Equipe -->
+                <div id="equipe" class="content-section">
+                     <div class="card">
+                        <div class="card-header"><i class="fas fa-network-wired"></i><h3>Detalhes da Equipe</h3></div>
+                        <div class="table-responsive-wrapper">
+                            <table class="data-table"><thead><tr><th>Nome</th><th>Geração</th><th>Status</th><th>Ganhos Gerados</th></tr></thead><tbody><tr><td>Indicado Um</td><td>1ª Geração</td><td style="color: green;">Ativo</td><td>50.00 USDT</td></tr><tr><td>Indicado Dois</td><td>1ª Geração</td><td style="color: red;">Inativo</td><td>0.00 USDT</td></tr><tr><td>Indicado Três</td><td>2ª Geração</td><td style="color: green;">Ativo</td><td>15.00 USDT</td></tr></tbody></table>
+                        </div>
+                    </div>
+                </div>
+                <!-- SEÇÃO: Suporte -->
+                <div id="suporte" class="content-section">
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-life-ring"></i><h3>Central de Suporte</h3></div>
+                       <p>Precisa de ajuda? Entre em contato conosco através dos canais abaixo.</p><br>
+                       <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                           <button class="btn btn-primary" id="open-chat-btn"><i class="fas fa-comment-dots"></i> Abrir Chat de Suporte</button>
+                           <a href="#" class="btn" style="background-color:#0088cc; color:white;"><i class="fab fa-telegram-plane"></i> Grupo Oficial no Telegram</a>
+                       </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAIS -->
+    <div class="modal-overlay" id="deposit-modal">
+        <div class="modal">
+            <div id="deposit-step-1">
+                <div class="modal-header">
+                    <h3>Carregar Saldo USDT</h3>
+                    <button class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Quantidade (USDT)</label>
+                        <div class="amount-control">
+                            <button id="deposit-minus-btn">-</button>
+                            <input type="number" id="deposit-amount" value="100" min="1">
+                            <button id="deposit-plus-btn">+</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Selecione a Rede</label>
+                        <select id="deposit-network">
+                            <option value="bep20">USDT (BEP-20 - Binance Smart Chain)</option>
+                            <option value="polygon">USDT (Polygon POS)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;" id="generate-address-btn">Gerar Endereço de Depósito</button>
+                </div>
+            </div>
+            <div id="deposit-step-2" style="display: none;">
+                <div class="modal-header">
+                    <h3>Endereço de Depósito</h3>
+                    <button class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body deposit-info">
+                    <p>Envie exatamente <strong id="deposit-confirm-amount">100 USDT</strong> para o endereço abaixo via rede <strong id="deposit-confirm-network">BEP-20</strong>.</p>
+                    <div class="qr-code"><i class="fas fa-qrcode fa-5x"></i></div>
+                    <div class="deposit-address" id="deposit-address-text">0x123...abc</div>
+                    <button class="btn btn-primary" id="copy-address-btn"><i class="fas fa-copy"></i> Copiar Endereço</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="withdraw-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Sacar Saldo USDT</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label>Quantidade a Sacar (USDT)</label>
+                        <input type="number" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Endereço da Carteira de Destino</label>
+                        <input type="text" placeholder="Cole o endereço da sua carteira">
+                    </div>
+                    <div class="form-group">
+                        <label>Selecione a Rede</label>
+                        <select>
+                            <option value="bep20">USDT (BEP-20)</option>
+                            <option value="polygon">USDT (Polygon POS)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Senha Financeira</label>
+                        <input type="password" placeholder="Digite sua senha de 6 dígitos" maxlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-danger" style="width: 100%;">Confirmar Saque</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JANELA DE CHAT -->
+    <div id="chat-widget">
+        <div class="chat-header"><h4><i class="fas fa-headset"></i> Suporte Online</h4><button id="close-chat-btn">&times;</button></div>
+        <div class="chat-body" id="chat-body"></div>
+        <div class="chat-footer"><input type="text" id="chat-input" placeholder="Digite sua mensagem..."><button id="chat-send-btn"><i class="fas fa-paper-plane"></i></button></div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const body = document.body;
+            const sidebar = document.querySelector('.sidebar');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            const overlay = document.querySelector('.overlay');
+            const navLinks = document.querySelectorAll('.sidebar-nav li');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            // --- LÓGICA DO MENU MOBILE ---
+            function openMobileMenu() {
+                sidebar.classList.add('open');
+                overlay.classList.add('active');
+                body.classList.add('modal-open'); // Reutiliza a classe para travar o scroll
+            }
+            
+            function closeMobileMenu() {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+                body.classList.remove('modal-open');
+            }
+
+            mobileMenuBtn.addEventListener('click', openMobileMenu);
+            overlay.addEventListener('click', closeMobileMenu);
+
+            // Função para navegação entre seções
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (link.classList.contains('active')) {
+                        if (window.innerWidth <= 992) closeMobileMenu();
+                        return;
+                    }
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    link.classList.add('active');
+                    const targetId = link.getAttribute('data-target');
+                    contentSections.forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                    }
+                    if (window.innerWidth <= 992) {
+                        closeMobileMenu();
+                    }
+                });
+            });
+
+            // --- LÓGICA CORRIGIDA E ROBUSTA PARA ABAS (TABS) ---
+            document.querySelectorAll('.tabs').forEach(tabGroup => {
+                const tabLinks = tabGroup.querySelectorAll('.tab-link');
+                const tabContainer = tabGroup.closest('.card, .trade-module'); // Garante que funciona em ambos os casos
+
+                if (!tabContainer) return;
+
+                tabLinks.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        tabLinks.forEach(item => item.classList.remove('active'));
+                        tabContainer.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+                        tab.classList.add('active');
+                        const targetContent = tabContainer.querySelector(`#${tab.dataset.tab}`);
+                        if (targetContent) {
+                            targetContent.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // --- LÓGICA DO PAINEL DE NOTIFICAÇÕES ---
+            const notificationsIcon = document.getElementById('notifications-icon');
+            const notificationPanel = document.getElementById('notification-panel');
+
+            if(notificationsIcon && notificationPanel) {
+                notificationsIcon.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    notificationPanel.classList.toggle('open');
+                });
+
+                window.addEventListener('click', (event) => {
+                    if (notificationPanel.classList.contains('open') && !notificationsIcon.contains(event.target)) {
+                        notificationPanel.classList.remove('open');
+                    }
+                });
+            }
+
+            // --- LÓGICA DO MÓDULO DE NEGOCIAÇÃO ---
+            const buyPriceInput = document.getElementById('buy-price');
+            const buyAmountInput = document.getElementById('buy-amount');
+            const buyTotalInput = document.getElementById('buy-total');
+            const sellPriceInput = document.getElementById('sell-price');
+            const sellAmountInput = document.getElementById('sell-amount');
+            const sellTotalInput = document.getElementById('sell-total');
+
+            function calculateTotal(priceInput, amountInput, totalInput) {
+                const price = parseFloat(priceInput.value) || 0;
+                const amount = parseFloat(amountInput.value) || 0;
+                if(totalInput) totalInput.value = (price * amount).toFixed(2);
+            }
+
+            if(buyPriceInput) buyPriceInput.addEventListener('input', () => calculateTotal(buyPriceInput, buyAmountInput, buyTotalInput));
+            if(buyAmountInput) buyAmountInput.addEventListener('input', () => calculateTotal(buyPriceInput, buyAmountInput, buyTotalInput));
+            if(sellPriceInput) sellPriceInput.addEventListener('input', () => calculateTotal(sellPriceInput, sellAmountInput, sellTotalInput));
+            if(sellAmountInput) sellAmountInput.addEventListener('input', () => calculateTotal(sellPriceInput, sellAmountInput, sellTotalInput));
+
+            // --- LÓGICA DOS MODAIS DE DEPÓSITO E SAQUE ---
+            const depositModal = document.getElementById('deposit-modal');
+            const withdrawModal = document.getElementById('withdraw-modal');
+            const depositBtn = document.getElementById('deposit-btn');
+            const withdrawBtn = document.getElementById('withdraw-btn');
+            
+            if(depositModal && withdrawModal && depositBtn && withdrawBtn) {
+                const openModal = (modal) => {
+                    modal.classList.add('open');
+                    document.body.classList.add('modal-open');
+                };
+                const closeModal = (modal) => {
+                    modal.classList.remove('open');
+                    document.body.classList.remove('modal-open');
+                };
+
+                depositBtn.addEventListener('click', () => openModal(depositModal));
+                withdrawBtn.addEventListener('click', () => openModal(withdrawModal));
+                
+                document.querySelectorAll('.modal-overlay .close-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        closeModal(btn.closest('.modal-overlay'));
+                    });
+                });
+                
+                document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                    overlay.addEventListener('click', (e) => {
+                        if (e.target === overlay) {
+                            closeModal(overlay);
+                        }
+                    });
+                });
+
+                const depositAmountInput = document.getElementById('deposit-amount');
+                const depositPlusBtn = document.getElementById('deposit-plus-btn');
+                const depositMinusBtn = document.getElementById('deposit-minus-btn');
+                const generateAddressBtn = document.getElementById('generate-address-btn');
+                const depositStep1 = document.getElementById('deposit-step-1');
+                const depositStep2 = document.getElementById('deposit-step-2');
+
+                if (depositAmountInput && depositPlusBtn && depositMinusBtn && generateAddressBtn && depositStep1 && depositStep2) {
+                    depositPlusBtn.addEventListener('click', () => depositAmountInput.value = parseInt(depositAmountInput.value) + 1);
+                    depositMinusBtn.addEventListener('click', () => {
+                        const value = parseInt(depositAmountInput.value);
+                        if (value > 1) depositAmountInput.value = value - 1;
+                    });
+                    
+                    generateAddressBtn.addEventListener('click', () => {
+                        const amount = document.getElementById('deposit-amount').value;
+                        const network = document.getElementById('deposit-network').selectedOptions[0].text;
+                        document.getElementById('deposit-confirm-amount').textContent = `${amount} USDT`;
+                        document.getElementById('deposit-confirm-network').textContent = network;
+                        depositStep1.style.display = 'none';
+                        depositStep2.style.display = 'block';
+                    });
+
+                    new MutationObserver((mutations) => {
+                        for (const mutation of mutations) {
+                            if (mutation.attributeName === 'class' && !depositModal.classList.contains('open')) {
+                                setTimeout(() => {
+                                    depositStep1.style.display = 'block';
+                                    depositStep2.style.display = 'none';
+                                }, 300);
+                            }
+                        }
+                    }).observe(depositModal, { attributes: true });
+
+                    const copyAddressBtn = document.getElementById('copy-address-btn');
+                    if (copyAddressBtn) {
+                        copyAddressBtn.addEventListener('click', () => {
+                            const addressText = document.getElementById('deposit-address-text').textContent;
+                            navigator.clipboard.writeText(addressText).then(() => {
+                                const originalText = copyAddressBtn.innerHTML;
+                                copyAddressBtn.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+                                setTimeout(() => copyAddressBtn.innerHTML = originalText, 2000);
+                            });
+                        });
+                    }
+                }
+            }
+
+            // --- LÓGICA DO CHAT DE SUPORTE ---
+            const chatWidget = document.getElementById('chat-widget');
+            const openChatBtn = document.getElementById('open-chat-btn');
+            const closeChatBtn = document.getElementById('close-chat-btn');
+            const chatBody = document.getElementById('chat-body');
+            const chatInput = document.getElementById('chat-input');
+            const chatSendBtn = document.getElementById('chat-send-btn');
+            
+            if (chatWidget && openChatBtn && closeChatBtn && chatBody && chatInput && chatSendBtn) {
+                openChatBtn.addEventListener('click', () => {
+                    chatWidget.classList.toggle('open');
+                    if (chatWidget.classList.contains('open') && chatBody.children.length === 0) {
+                        setTimeout(() => addMessage('support', 'Olá! Bem-vindo ao suporte da MAVROID. Como posso ajudar?'), 500);
+                    }
+                });
+                closeChatBtn.addEventListener('click', () => chatWidget.classList.remove('open'));
+                
+                function addMessage(sender, text) {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = `chat-message ${sender}`;
+                    messageDiv.innerHTML = `<div class="avatar">${sender === 'user' ? 'U' : 'S'}</div><div class="message-content">${text}</div>`;
+                    chatBody.appendChild(messageDiv);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                }
+                
+                function simulateSupportResponse() {
+                    const typingIndicator = document.createElement('div');
+                    typingIndicator.className = 'typing-indicator';
+                    typingIndicator.textContent = 'Atendente está digitando...';
+                    chatBody.appendChild(typingIndicator);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                    setTimeout(() => {
+                        chatBody.removeChild(typingIndicator);
+                        addMessage('support', 'Obrigado por sua pergunta. Nossa equipe analisará e retornará em breve.');
+                    }, 2000);
+                }
+
+                function sendMessage() {
+                    const messageText = chatInput.value.trim();
+                    if (messageText) {
+                        addMessage('user', messageText);
+                        chatInput.value = '';
+                        simulateSupportResponse();
+                    }
+                }
+                chatSendBtn.addEventListener('click', sendMessage);
+                chatInput.addEventListener('keypress', (e) => e.key === 'Enter' && sendMessage());
+            }
+
+             // --- LÓGICA DO LINK DE INDICAÇÃO ---
+            const copyLinkBtn = document.getElementById('copy-link-btn');
+            const referralLinkInput = document.getElementById('referral-link-input');
+            if(copyLinkBtn && referralLinkInput){
+                copyLinkBtn.addEventListener('click', () => {
+                    referralLinkInput.select();
+                    referralLinkInput.setSelectionRange(0, 99999);
+                    try {
+                        document.execCommand('copy');
+                        const originalHTML = copyLinkBtn.innerHTML;
+                        copyLinkBtn.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+                        copyLinkBtn.style.backgroundColor = 'var(--success-color)';
+                        setTimeout(() => {
+                            copyLinkBtn.innerHTML = originalHTML;
+                            copyLinkBtn.style.backgroundColor = '';
+                        }, 2000);
+                    } catch (err) { console.error('Falha ao copiar o link: ', err); }
+                    window.getSelection().removeAllRanges();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
